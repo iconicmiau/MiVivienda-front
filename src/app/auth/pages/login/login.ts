@@ -18,8 +18,8 @@ export class LoginComponent {
   constructor(private router: Router) {}
 
   onLogin() {
-    // Simulación simple de autenticación
     if (this.email === 'demo@demo.com' && this.password === '123456') {
+      localStorage.setItem('usuarioActivo', this.email);
       this.router.navigate(['/dashboard']);
     } else {
       this.error = 'Correo o contraseña incorrectos.';
