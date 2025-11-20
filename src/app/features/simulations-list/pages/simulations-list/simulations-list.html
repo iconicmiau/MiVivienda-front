@@ -1,0 +1,57 @@
+<div class="simulations-list-container">
+  <header class="list-header">
+    <div class="logo-section">
+      <img src="assets/mivivienda-logo.png" alt="MiVivienda" class="logo-header">
+      <h1>Simulaciones anteriores</h1>
+    </div>
+  </header>
+
+  <main class="list-main">
+    <div class="simulations-grid" *ngIf="simulations.length > 0; else noSimulations">
+      <div class="simulation-card" *ngFor="let simulation of getPaginatedSimulations()">
+        <div class="card-icon">ℹ️</div>
+        <h3>Simulación {{ simulation.id?.substring(0, 8) }}</h3>
+        <div class="card-info">
+          <p><strong>Precio del Inmueble:</strong> {{ getCurrencySymbol(simulation.currency) }}{{ simulation.propertyPrice | number:'1.2-2' }}</p>
+          <p><strong>Moneda:</strong> {{ simulation.currency === 'PEN' ? 'Soles' : 'Dólares' }}</p>
+          <p><strong>Plazo:</strong> {{ simulation.term }} {{ simulation.termType === 'years' ? 'años' : 'meses' }}</p>
+          <p><strong>Tasa:</strong> {{ simulation.interestRate }}% {{ simulation.rateType }}</p>
+        </div>
+        <button class="btn-load" (click)="loadSimulation(simulation)">Cargar simulación</button>
+      </div>
+    </div>
+
+    <ng-template #noSimulations>
+      <div class="no-simulations">
+        <p>No hay simulaciones guardadas</p>
+        <button class="btn-new" (click)="router.navigate(['/credit-simulation'])">Nueva Simulación</button>
+      </div>
+    </ng-template>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="simulations.length > 0">
+      <button 
+        class="page-btn" 
+        [disabled]="currentPage === 1"
+        (click)="goToPage(currentPage - 1)">
+        ← Previous
+      </button>
+      <div class="page-numbers">
+        <button 
+          *ngFor="let page of getPageNumbers()"
+          class="page-number"
+          [class.active]="currentPage === page"
+          (click)="goToPage(page)">
+          {{ page }}
+        </button>
+      </div>
+      <button 
+        class="page-btn" 
+        [disabled]="currentPage === totalPages"
+        (click)="goToPage(currentPage + 1)">
+        Next →
+      </button>
+    </div>
+  </main>
+</div>
+

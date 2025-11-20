@@ -1,0 +1,195 @@
+<div class="results-container">
+  <div class="results-header">
+    <h1>Resultados del Préstamo</h1>
+    <button class="btn-new-simulation" (click)="newSimulation()">Nueva Simulación</button>
+  </div>
+
+  <div class="results-content" *ngIf="results && simulation">
+    <!-- Loan Summary Card -->
+    <div class="summary-card">
+      <h2>Resumen del Préstamo</h2>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="label">Banco Seleccionado</span>
+          <span class="value">Banco de Crédito</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Tasa de Interés</span>
+          <span class="value">{{ simulation.interestRate }}% {{ simulation.rateType }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Plazo</span>
+          <span class="value">{{ simulation.term * 12 }} meses</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">TCEA</span>
+          <span class="value">{{ results.summary.tcea | number:'1.2-2' }}%</span>
+        </div>
+        <div class="summary-item highlight-blue">
+          <span class="label">TIR del Proyecto</span>
+          <span class="value">{{ results.summary.tir | number:'1.2-2' }}%</span>
+        </div>
+        <div class="summary-item highlight-green">
+          <span class="label">VAN</span>
+          <span class="value">{{ getCurrencySymbol() }}{{ results.summary.van | number:'1.2-2' }}</span>
+        </div>
+        <div class="summary-item highlight-pink" *ngIf="simulation.bonus?.amount">
+          <span class="label">Monto del Bono</span>
+          <span class="value">{{ getCurrencySymbol() }}{{ simulation.bonus?.amount | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Balance Evolution Chart -->
+    <div class="chart-card">
+      <h2>Evolución del Saldo</h2>
+      <div class="chart-container">
+        <svg class="balance-chart" viewBox="0 0 600 300">
+          <defs>
+            <linearGradient id="lineGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:#1976d2;stop-opacity:0.8" />
+              <stop offset="100%" style="stop-color:#1976d2;stop-opacity:0.2" />
+            </linearGradient>
+          </defs>
+          <!-- Grid lines -->
+          <g class="grid">
+            <line x1="50" y1="50" x2="50" y2="250" stroke="#e0e0e0" stroke-width="1"/>
+            <line x1="50" y1="250" x2="550" y2="250" stroke="#e0e0e0" stroke-width="1"/>
+            <line x1="50" y1="200" x2="550" y2="200" stroke="#e0e0e0" stroke-width="0.5" stroke-dasharray="5,5"/>
+            <line x1="50" y1="150" x2="550" y2="150" stroke="#e0e0e0" stroke-width="0.5" stroke-dasharray="5,5"/>
+            <line x1="50" y1="100" x2="550" y2="100" stroke="#e0e0e0" stroke-width="0.5" stroke-dasharray="5,5"/>
+          </g>
+          <!-- Balance line -->
+          <polyline
+            [attr.points]="getBalanceChartPoints()"
+            fill="none"
+            stroke="#1976d2"
+            stroke-width="3"
+          />
+          <!-- Area under curve -->
+          <polygon
+            [attr.points]="getBalanceAreaPoints()"
+            fill="url(#lineGradient)"
+            opacity="0.3"
+          />
+          <!-- Labels -->
+          <text x="30" y="255" class="chart-label">S/0</text>
+          <text x="30" y="205" class="chart-label">S/{{ getMaxBalance() / 4 | number:'1.0-0' }}</text>
+          <text x="30" y="155" class="chart-label">S/{{ getMaxBalance() / 2 | number:'1.0-0' }}</text>
+          <text x="30" y="105" class="chart-label">S/{{ getMaxBalance() * 3 / 4 | number:'1.0-0' }}</text>
+          <text x="30" y="55" class="chart-label">S/{{ getMaxBalance() | number:'1.0-0' }}</text>
+        </svg>
+        <div class="chart-x-axis">
+          <span>Mes 0</span>
+          <span>Mes {{ getTotalMonths() / 4 | number:'1.0-0' }}</span>
+          <span>Mes {{ getTotalMonths() / 2 | number:'1.0-0' }}</span>
+          <span>Mes {{ getTotalMonths() * 3 / 4 | number:'1.0-0' }}</span>
+          <span>Mes {{ getTotalMonths() | number:'1.0-0' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment Composition Chart -->
+    <div class="chart-card">
+      <h2>Composición de Cuotas</h2>
+      <div class="donut-chart-container">
+        <svg class="donut-chart" viewBox="0 0 200 200">
+          <circle
+            cx="100"
+            cy="100"
+            r="80"
+            fill="none"
+            stroke="#e0e0e0"
+            stroke-width="30"
+          />
+          <circle
+            cx="100"
+            cy="100"
+            r="80"
+            fill="none"
+            stroke="#d32f2f"
+            [attr.stroke-dasharray]="getInterestArcLength() + ' ' + (502 - getInterestArcLength())"
+            [attr.stroke-dashoffset]="getInterestOffset()"
+            stroke-width="30"
+            transform="rotate(-90 100 100)"
+          />
+          <circle
+            cx="100"
+            cy="100"
+            r="80"
+            fill="none"
+            stroke="#1976d2"
+            [attr.stroke-dasharray]="getAmortizationArcLength() + ' ' + (502 - getAmortizationArcLength())"
+            [attr.stroke-dashoffset]="getAmortizationOffset()"
+            stroke-width="30"
+            transform="rotate(-90 100 100)"
+          />
+        </svg>
+        <div class="donut-legend">
+          <div class="legend-item">
+            <span class="legend-color interest"></span>
+            <span>Intereses: {{ getInterestPercentage() | number:'1.1-1' }}%</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-color amortization"></span>
+            <span>Amortización: {{ getAmortizationPercentage() | number:'1.1-1' }}%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment Schedule -->
+    <div class="schedule-card">
+      <div class="schedule-header">
+        <h2>Cronograma de Pagos</h2>
+        <button class="btn-download-excel" (click)="downloadExcel()">Descargar Excel</button>
+      </div>
+      <div class="table-container">
+        <table class="schedule-table">
+          <thead>
+            <tr>
+              <th>Cuota</th>
+              <th>Fecha</th>
+              <th>Saldo Inicial</th>
+              <th>Interés</th>
+              <th>Amortización</th>
+              <th>Cuota Total</th>
+              <th>Saldo Final</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of results.schedule.slice(0, 3)">
+              <td>{{ item.period }}</td>
+              <td>{{ item.date | date:'MMM yyyy' }}</td>
+              <td>{{ getCurrencySymbol() }}{{ item.initialBalance | number:'1.2-2' }}</td>
+              <td>{{ getCurrencySymbol() }}{{ item.interest | number:'1.2-2' }}</td>
+              <td>{{ getCurrencySymbol() }}{{ item.amortization | number:'1.2-2' }}</td>
+              <td>{{ getCurrencySymbol() }}{{ item.totalPayment | number:'1.2-2' }}</td>
+              <td>{{ getCurrencySymbol() }}{{ item.finalBalance | number:'1.2-2' }}</td>
+            </tr>
+            <tr *ngIf="results.schedule.length > 3" class="more-rows">
+              <td colspan="7">...{{ results.schedule.length - 3 }} cuotas adicionales...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Transparency Information -->
+    <div class="transparency-card">
+      <div class="warning-icon">⚠️</div>
+      <div class="transparency-content">
+        <h3>Información de Transparencia - SBS</h3>
+        <p>
+          <strong>TCEA (Tasa de Costo Efectivo Anual):</strong> {{ results.summary.tcea | number:'1.2-2' }}% - 
+          Esta tasa incluye todos los costos y gastos asociados al préstamo.
+        </p>
+        <p>
+          <strong>Comisiones:</strong> Comisión de evaluación: {{ getCurrencySymbol() }}350.00, 
+          Comisión por desembolso: 1.5% del monto del préstamo.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,119 @@
+.schedule-container {
+  min-height: 100vh;
+  background-color: #c8dbf5;
+}
+
+.schedule-header {
+  background-color: #0d2853;
+  color: white;
+  padding: 1.5rem 2rem;
+}
+
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.logo-header {
+  width: 140px;
+}
+
+.schedule-header h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.schedule-info {
+  background-color: #0d2853;
+  color: white;
+  padding: 2rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.info-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.info-item label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.info-item input {
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  color: #333;
+}
+
+.info-item span {
+  color: white;
+  font-weight: 500;
+}
+
+.schedule-table-container {
+  padding: 2rem;
+  overflow-x: auto;
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #c8e6c9;
+}
+
+.schedule-table thead {
+  background: #0d2853;
+  color: white;
+}
+
+.schedule-table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.schedule-table td {
+  padding: 0.75rem 1rem;
+  border: 1px solid #a5d6a7;
+  background: white;
+}
+
+.schedule-table tbody tr:nth-child(even) {
+  background: #f1f8f4;
+}
+
+.schedule-footer {
+  padding: 2rem;
+  text-align: center;
+}
+
+.btn-download {
+  background: #d32f2f;
+  color: white;
+  border: none;
+  padding: 1rem 3rem;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-download:hover {
+  background: #b71c1c;
+}
+

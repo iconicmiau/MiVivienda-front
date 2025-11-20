@@ -10,13 +10,11 @@ export class DashboardComponent {
   constructor(private router: Router) {}
 
   nuevaSimulacion() {
-    alert('Ir a nueva simulación');
-    // this.router.navigate(['/simulation/new']);
+    this.router.navigate(['/credit-simulation']);
   }
 
   verSimulaciones() {
-    alert('Ir a ver simulaciones');
-    // this.router.navigate(['/simulation/list']);
+    this.router.navigate(['/simulations-list']);
   }
 
   cerrarSesion() {

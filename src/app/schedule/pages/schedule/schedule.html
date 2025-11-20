@@ -1,1 +1,86 @@
-<p>schedule works!</p>
+<div class="schedule-container">
+  <header class="schedule-header">
+    <div class="logo-section">
+      <img src="assets/mivivienda-logo.png" alt="MiVivienda" class="logo-header">
+      <h1>Vista del Cronograma</h1>
+    </div>
+  </header>
+
+  <div class="schedule-info" *ngIf="simulation && results">
+    <div class="info-column">
+      <div class="info-item">
+        <label>NOMBRE:</label>
+        <input type="text" [(ngModel)]="clientName" placeholder="Ingrese nombre">
+      </div>
+      <div class="info-item">
+        <label>APELLIDOS:</label>
+        <input type="text" [(ngModel)]="clientLastName" placeholder="Ingrese apellidos">
+      </div>
+      <div class="info-item">
+        <label>DNI:</label>
+        <input type="text" [(ngModel)]="clientDni" placeholder="Ingrese DNI">
+      </div>
+    </div>
+    <div class="info-column">
+      <div class="info-item">
+        <label>MONTO FINANCIERO:</label>
+        <span>{{ getCurrencySymbol() }}{{ results.summary.financedAmount | number:'1.2-2' }}</span>
+      </div>
+      <div class="info-item">
+        <label>TASA DE INTERES:</label>
+        <span>{{ simulation.interestRate }}% {{ simulation.rateType }}</span>
+      </div>
+      <div class="info-item">
+        <label>PLAZO:</label>
+        <span>{{ simulation.term }} {{ simulation.termType === 'years' ? 'años' : 'meses' }}</span>
+      </div>
+    </div>
+    <div class="info-column">
+      <div class="info-item">
+        <label>TIPO DE MONEDA:</label>
+        <span>{{ simulation.currency === 'PEN' ? 'Soles' : 'Dólares' }}</span>
+      </div>
+      <div class="info-item">
+        <label>PERIODO DE GRACIA:</label>
+        <span>{{ simulation.gracePeriod ? simulation.gracePeriod.duration + ' ' + simulation.gracePeriod.durationType : 'Sin gracia' }}</span>
+      </div>
+      <div class="info-item">
+        <label>TOTAL INTERESES:</label>
+        <span>{{ getCurrencySymbol() }}{{ results.summary.totalInterest | number:'1.2-2' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="schedule-table-container" *ngIf="results">
+    <table class="schedule-table">
+      <thead>
+        <tr>
+          <th>PERIODO</th>
+          <th>SALDO INICIAL</th>
+          <th>AMORTIZACION</th>
+          <th>INTERES</th>
+          <th>SEGURO DESGRAVAMEN</th>
+          <th>SEGURO DE INMUEBLE</th>
+          <th>SALDO FINAL</th>
+          <th>CUOTA MENSUAL</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of results.schedule">
+          <td>{{ item.period }}</td>
+          <td>{{ getCurrencySymbol() }}{{ item.initialBalance | number:'1.2-2' }}</td>
+          <td>{{ getCurrencySymbol() }}{{ item.amortization | number:'1.2-2' }}</td>
+          <td>{{ getCurrencySymbol() }}{{ item.interest | number:'1.2-2' }}</td>
+          <td>{{ getCurrencySymbol() }}0.00</td>
+          <td>{{ getCurrencySymbol() }}0.00</td>
+          <td>{{ getCurrencySymbol() }}{{ item.finalBalance | number:'1.2-2' }}</td>
+          <td>{{ getCurrencySymbol() }}{{ item.totalPayment | number:'1.2-2' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="schedule-footer">
+    <button class="btn-download" (click)="downloadSchedule()">DESCARGAR CRONOGRAMA</button>
+  </div>
+</div>

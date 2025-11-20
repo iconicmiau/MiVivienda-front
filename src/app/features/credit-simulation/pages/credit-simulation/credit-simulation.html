@@ -1,0 +1,174 @@
+<div class="simulation-container">
+  <!-- Header -->
+  <header class="simulation-header">
+    <div class="logo-section">
+      <img src="assets/mivivienda-logo.png" alt="MiVivienda" class="logo-header">
+      <h1>Nueva simulación</h1>
+    </div>
+  </header>
+
+  <!-- Main Form Section -->
+  <div class="form-section">
+    <h2 class="form-title">Ingresa los datos solicitados</h2>
+    
+    <div class="form-grid">
+      <!-- Row 1 -->
+      <div class="form-group">
+        <label>Ingresos mensuales</label>
+        <input 
+          type="number" 
+          [(ngModel)]="simulation.monthlyIncome"
+          placeholder="Ingresos mensuales">
+      </div>
+      
+      <div class="form-group">
+        <label>Precio del Inmueble</label>
+        <input 
+          type="number" 
+          [(ngModel)]="simulation.propertyPrice"
+          (ngModelChange)="calculateLoan()"
+          placeholder="Precio del inmueble">
+      </div>
+      
+      <div class="form-group">
+        <label>Moneda</label>
+        <select [(ngModel)]="simulation.currency" (ngModelChange)="calculateLoan()">
+          <option value="PEN">Elegir moneda</option>
+          <option value="PEN">Soles (PEN)</option>
+          <option value="USD">Dólares (USD)</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>Cuota Inicial</label>
+        <input 
+          type="number" 
+          [(ngModel)]="simulation.initialPayment"
+          (ngModelChange)="calculateLoan()"
+          placeholder="Cuota inicial">
+      </div>
+
+      <!-- Row 2 -->
+      <div class="form-group">
+        <label>Tipo de Tasa</label>
+        <select [(ngModel)]="simulation.rateType" (ngModelChange)="calculateLoan()">
+          <option value="TEA">Elegir tipo de tasa</option>
+          <option value="TEA">Tasa Efectiva Anual (TEA)</option>
+          <option value="TNA">Tasa Nominal Anual (TNA)</option>
+        </select>
+      </div>
+      
+      <div class="form-group" *ngIf="simulation.rateType === 'TNA'">
+        <label>Capitalización</label>
+        <select [(ngModel)]="simulation.capitalization" (ngModelChange)="calculateLoan()">
+          <option value="monthly">Elegir capitalización</option>
+          <option value="monthly">Mensual</option>
+          <option value="quarterly">Trimestral</option>
+          <option value="semiannual">Semestral</option>
+          <option value="annual">Anual</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>Valor de la Tasa</label>
+        <input 
+          type="number" 
+          [(ngModel)]="simulation.interestRate"
+          (ngModelChange)="calculateLoan()"
+          step="0.01"
+          placeholder="Valor de la tasa en %">
+      </div>
+      
+      <div class="form-group">
+        <label>Plazo</label>
+        <input 
+          type="number" 
+          [(ngModel)]="simulation.term"
+          (ngModelChange)="calculateLoan()"
+          placeholder="Value">
+      </div>
+
+      <!-- Row 3 -->
+      <div class="form-group">
+        <label>Periodo de pago</label>
+        <select [(ngModel)]="simulation.paymentPeriod" (ngModelChange)="calculateLoan()">
+          <option value="monthly">Elegir periodo de pago</option>
+          <option value="monthly">Mensual</option>
+          <option value="quarterly">Trimestral</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>Tipo de periodo de gracia</label>
+        <select [ngModel]="simulation.gracePeriod?.type || ''" (ngModelChange)="onGracePeriodChange($event)">
+          <option value="">Elegir tipo de periodo</option>
+          <option value="total">Gracia Total</option>
+          <option value="partial">Gracia Parcial</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>Tipo de duracion de periodo</label>
+        <select [(ngModel)]="simulation.gracePeriod!.durationType" (ngModelChange)="calculateLoan()" *ngIf="simulation.gracePeriod?.type">
+          <option value="months">Elegir tipo de duración</option>
+          <option value="months">Meses</option>
+          <option value="years">Años</option>
+        </select>
+        <select disabled *ngIf="!simulation.gracePeriod?.type">
+          <option>Elegir tipo de duración</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>Duracion de periodo de gracia</label>
+        <input 
+          type="number" 
+          [(ngModel)]="simulation.gracePeriod!.duration"
+          (ngModelChange)="calculateLoan()"
+          placeholder="Duracion de periodo"
+          [disabled]="!simulation.gracePeriod?.type"
+          min="0">
+      </div>
+      
+      <div class="form-group">
+        <button class="btn-consult-bonus" (click)="consultBonus()">Consultar Bono</button>
+      </div>
+    </div>
+
+    <!-- Bonus Section -->
+    <div class="bonus-section">
+      <div class="bonus-info-box">
+        <span class="info-icon">ℹ️</span>
+        <span>¿Aplica para el bono? {{ simulation.bonus?.applicable ? '"Si Aplica"' : '"No aplica"' }}</span>
+      </div>
+      
+      <div class="bonus-amount-group">
+        <label>Monto del bono</label>
+        <input 
+          type="number" 
+          [(ngModel)]="simulation.bonus!.amount"
+          readonly
+          placeholder="Value">
+      </div>
+      
+      <button class="btn-save-data" (click)="saveSimulation()">Guardar Datos</button>
+    </div>
+
+    <!-- Additional Costs Section -->
+    <div class="additional-costs-section">
+      <div class="form-group">
+        <label>Costos Adicionales</label>
+        <select>
+          <option>Value</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>Costo del adicional</label>
+        <input type="number" placeholder="Value">
+      </div>
+      
+      <button class="btn-view-schedule" (click)="viewSchedule()">Ver cronograma</button>
+    </div>
+  </div>
+</div>
