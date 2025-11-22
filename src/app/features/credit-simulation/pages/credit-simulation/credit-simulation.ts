@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Simulation, LoanSummary } from '../../../../core/domain/models/simulation.model';
+import { Simulation, LoanSummary, LoanResults } from '../../../../core/domain/models/simulation.model';
 import { SimulationService } from '../../../../core/services/simulation.service';
 
 @Component({
@@ -12,12 +12,12 @@ import { SimulationService } from '../../../../core/services/simulation.service'
   templateUrl: './credit-simulation.html',
   styleUrls: ['./credit-simulation.css']
 })
-export class CreditSimulationComponent {
+export class CreditSimulationComponent implements OnInit {
   simulation: Simulation = {
     propertyPrice: 250000,
     initialPayment: 50000,
     currency: 'PEN',
-    interestRate: 8.50,
+    interestRate: 8.5,
     rateType: 'TEA',
     term: 15,
     termType: 'years',
@@ -32,6 +32,9 @@ export class CreditSimulationComponent {
   };
 
   loanSummary: LoanSummary | null = null;
+  loanResults: LoanResults | null = null;
+  savedSimulations: Simulation[] = [];
+  validationError = '';
   showBonusMessage = false;
 
   bonuses = [
@@ -42,12 +45,14 @@ export class CreditSimulationComponent {
   constructor(
     private simulationService: SimulationService,
     private router: Router
-  ) {
+  ) {}
+
+  ngOnInit(): void {
     this.calculateLoan();
+    this.loadSavedSimulations();
   }
 
   consultBonus(): void {
-    // Simular consulta de bono
     if (this.simulation.monthlyIncome && this.simulation.monthlyIncome > 3000) {
       this.simulation.bonus = {
         applicable: true,
@@ -113,23 +118,58 @@ export class CreditSimulationComponent {
   }
 
   calculateLoan(): void {
+    this.validationError = '';
     const results = this.simulationService.calculateSimulation(this.simulation);
+    this.loanResults = results;
     this.loanSummary = results.summary;
   }
 
   viewSchedule(): void {
-    const results = this.simulationService.calculateSimulation(this.simulation);
+    if (!this.isValidSimulation()) {
+      this.validationError = 'Completa los campos requeridos para simular el credito.';
+      return;
+    }
+
+    this.calculateLoan();
     const simulationId = this.simulationService.saveSimulation(this.simulation);
+    this.loadSavedSimulations();
     this.router.navigate(['/loan-results', simulationId]);
   }
 
   saveSimulation(): void {
+    if (!this.isValidSimulation()) {
+      this.validationError = 'Completa los campos requeridos para simular el credito.';
+      return;
+    }
     this.simulationService.saveSimulation(this.simulation);
-    alert('Simulación guardada exitosamente');
+    this.loadSavedSimulations();
+    alert('Simulacion guardada exitosamente');
   }
 
   goBack(): void {
     this.router.navigate(['/dashboard']);
   }
-}
 
+  getCurrencySymbol(currency: Simulation['currency'] = this.simulation.currency): string {
+    return currency === 'PEN' ? 'S/' : '$';
+  }
+
+  openSavedSimulation(simulation: Simulation): void {
+    if (simulation.id) {
+      this.router.navigate(['/loan-results', simulation.id]);
+    }
+  }
+
+  private loadSavedSimulations(): void {
+    this.savedSimulations = this.simulationService.getRecentSimulations(4);
+  }
+
+  private isValidSimulation(): boolean {
+    return (
+      this.simulation.propertyPrice > 0 &&
+      this.simulation.term > 0 &&
+      this.simulation.interestRate > 0 &&
+      this.simulation.initialPayment >= 0
+    );
+  }
+}

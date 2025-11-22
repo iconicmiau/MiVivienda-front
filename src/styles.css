@@ -1,1 +1,122 @@
 /* You can add global styles to this file, and also import other style files */
+
+.summary-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.summary-card {
+  background: #fff;
+  padding: 1rem;
+  border-radius: 8px;
+}
+
+.summary-card p {
+  margin: 0 0 0.35rem 0;
+  color: #444;
+  font-weight: 600;
+}
+
+.summary-card h3 {
+  margin: 0;
+  color: #0d2853;
+}
+
+.tag {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: #e8f0fb;
+  color: #0d2853;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.schedule-preview {
+  margin-top: 2rem;
+  background: #fff;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.schedule-grid {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.schedule-grid th,
+.schedule-grid td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.schedule-grid th {
+  background: #0d2853;
+  color: #fff;
+  font-weight: 600;
+}
+
+.preview-hint {
+  margin-top: 0.75rem;
+  color: #555;
+}
+
+.saved-simulations {
+  margin-top: 2rem;
+  background: #f7f9fd;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.saved-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.saved-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.saved-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.btn-load,
+.btn-new {
+  background: #0d2853;
+  color: white;
+  border: none;
+  padding: 0.65rem 1rem;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.btn-load:hover,
+.btn-new:hover {
+  background: #0a1f42;
+}

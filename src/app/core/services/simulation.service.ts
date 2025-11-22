@@ -14,15 +14,34 @@ export class SimulationService {
 
   saveSimulation(simulation: Simulation): string {
     const id = Date.now().toString();
-    simulation.id = id;
-    simulation.calculatedAt = new Date();
-    this.simulations.push(simulation);
+    const storedSimulation: Simulation = {
+      ...simulation,
+      id,
+      calculatedAt: new Date(),
+      bonus: simulation.bonus ? { ...simulation.bonus } : undefined,
+      gracePeriod: simulation.gracePeriod ? { ...simulation.gracePeriod } : undefined,
+      additionalCosts: simulation.additionalCosts
+        ? simulation.additionalCosts.map(cost => ({ ...cost }))
+        : undefined
+    };
+
+    this.simulations = [...this.simulations, storedSimulation];
     this.saveSimulations();
     return id;
   }
 
   getSimulations(): Simulation[] {
-    return this.simulations;
+    return [...this.simulations];
+  }
+
+  getRecentSimulations(limit = 5): Simulation[] {
+    return [...this.simulations]
+      .sort((a, b) => {
+        const aDate = a.calculatedAt ? new Date(a.calculatedAt).getTime() : 0;
+        const bDate = b.calculatedAt ? new Date(b.calculatedAt).getTime() : 0;
+        return bDate - aDate;
+      })
+      .slice(0, limit);
   }
 
   getSimulationById(id: string): Simulation | undefined {
@@ -40,8 +59,10 @@ export class SimulationService {
   private loadSimulations(): void {
     const saved = localStorage.getItem('simulations');
     if (saved) {
-      this.simulations = JSON.parse(saved);
+      this.simulations = JSON.parse(saved).map((item: Simulation) => ({
+        ...item,
+        calculatedAt: item.calculatedAt ? new Date(item.calculatedAt) : undefined
+      }));
     }
   }
 }
-
